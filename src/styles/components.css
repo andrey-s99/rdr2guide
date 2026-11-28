@@ -1323,6 +1323,12 @@
   color: #8e2219;
 }
 
+.paper-card .badge--epilogue {
+  background: transparent;
+  border: 1px solid var(--paper-muted);
+  color: var(--paper-muted);
+}
+
 .paper-card .badge--accent {
   background: var(--accent);
   color: var(--on-accent);
@@ -1520,6 +1526,19 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--paper-ok);
+}
+
+.outfit-card__epilogue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  font-size: 15px;
+  color: var(--paper-muted);
+}
+
+.outfit-card__epilogue .badge {
+  flex: none;
 }
 
 .outfit-card__remaining {

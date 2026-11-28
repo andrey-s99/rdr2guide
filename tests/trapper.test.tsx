@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
-import { itemsById, outfits, outfitsById } from '../src/data';
+import { epilogueAnimals, itemsById, outfitItems, outfits, outfitsById } from '../src/data';
 import type { UserState } from '../src/data/types';
 import { ConfirmHost } from '../src/components/ConfirmDialog';
 import { Toast } from '../src/components/Toast';
@@ -49,6 +49,54 @@ describe('TrapperOutfits (9.1)', () => {
     expect(screen.getByText(outfit.nameEn)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Ready to craft/ }));
     expect(screen.getByText('No outfits have all materials collected yet')).toBeTruthy();
+  });
+});
+
+describe('Epilogue-only outfits', () => {
+  const epilogueOutfits = () =>
+    outfits.filter((o) => epilogueAnimals(outfitItems(o.id)).length > 0).map((o) => o.id);
+
+  it('derives Epilogue-only outfits from Epilogue animals in the recipes', () => {
+    expect(epilogueOutfits().sort()).toEqual(
+      ['beast_of_prey', 'death_roll', 'desperado', 'dreamcatcher', 'huntsman', 'rattler'].sort(),
+    );
+    expect(epilogueAnimals(outfitItems('beast_of_prey')).map((a) => a.id)).toEqual(['leg_cougar']);
+  });
+
+  it('marks Epilogue-only outfit cards and hides the mark once complete', () => {
+    const { container, unmount } = render(<TrapperOutfits />);
+    const marked = [...container.querySelectorAll('.outfit-card')].filter((c) =>
+      c.querySelector('.outfit-card__epilogue'),
+    );
+    expect(marked).toHaveLength(epilogueOutfits().length);
+    const card = marked.find((c) => c.textContent?.includes('The Beast of Prey'))!;
+    expect(card.textContent).toContain('Epilogue');
+    expect(card.textContent).toContain('Needs Legendary Cougar');
+    unmount();
+
+    for (const id of outfitsById.get('beast_of_prey')!.itemIds) markCrafted(id, { toast: false });
+    const { container: c2 } = render(<TrapperOutfits />);
+    fireEvent.click(screen.getByRole('button', { name: /^Crafted/ }));
+    expect(c2.querySelector('.outfit-card__epilogue')).toBeNull();
+  });
+
+  it('outfit screen explains which parts need the Epilogue and marks them', () => {
+    const { container } = render(<OutfitScreen id="death_roll" />);
+    expect(container.querySelector('.outfit-card__epilogue')?.textContent).toContain(
+      '1 of 5 parts can only be crafted in the Epilogue',
+    );
+    const rows = [...container.querySelectorAll('.item-row')];
+    const withBadge = rows.filter((r) => r.querySelector('.badge--epilogue'));
+    expect(withBadge).toHaveLength(1);
+    expect(withBadge[0].textContent).toContain(
+      itemsById.get('legendary_panther_range_gloves')!.nameEn,
+    );
+  });
+
+  it('does not mark outfits that can be crafted during the story', () => {
+    const { container } = render(<OutfitScreen id="bear_hunter" />);
+    expect(container.querySelector('.outfit-card__epilogue')).toBeNull();
+    expect(container.querySelector('.badge--epilogue')).toBeNull();
   });
 });
 

@@ -6,7 +6,8 @@ import { MaterialRow } from '../components/MaterialRow';
 import { PaperCard } from '../components/PaperCard';
 import { ProgressBar } from '../components/ProgressBar';
 import { SectionHeader } from '../components/SectionHeader';
-import { outfitItems, outfitsById } from '../data';
+import { EpilogueBadge } from '../components/AnimalRow';
+import { epilogueAnimals, needsEpilogue, outfitItems, outfitsById } from '../data';
 import { CheckIcon, ChevronIcon } from '../icons';
 import { isCrafted, outfitProgress } from '../logic/calc';
 import { kindsWord } from '../logic/summary';
@@ -29,6 +30,8 @@ export function OutfitScreen({ id }: OutfitScreenProps) {
   const uncrafted = parts.filter((p) => !isCrafted(p.id, s.crafted)).length;
   const scopeId = `outfit:${outfit.id}`;
   const needs = needsForScope(scopeId, s);
+  const epilogue = epilogueAnimals(parts);
+  const epilogueParts = parts.filter(needsEpilogue).length;
 
   const onMarkAll = async () => {
     const ok = await confirm({
@@ -66,6 +69,16 @@ export function OutfitScreen({ id }: OutfitScreenProps) {
           max={totalParts}
           ariaLabel={`Parts crafted: ${craftedParts} of ${totalParts}`}
         />
+        {epilogue.length > 0 && (
+          <p class="outfit-card__epilogue">
+            <EpilogueBadge />
+            <span>
+              {epilogueParts === totalParts ? 'All' : `${epilogueParts} of ${totalParts}`}{' '}
+              {partsWord(totalParts)} can only be crafted in the Epilogue: they need{' '}
+              {epilogue.map((a) => a.nameEn).join(', ')} (New Austin).
+            </span>
+          </p>
+        )}
       </PaperCard>
 
       <section class="trapper-group">
