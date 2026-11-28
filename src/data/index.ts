@@ -205,6 +205,27 @@ export function outfitItems(outfitId: string): Item[] {
   return outfit.itemIds.map((id) => itemsById.get(id)).filter((i): i is Item => i !== undefined);
 }
 
+/**
+ * Epilogue-only animals (availability "epilogue", i.e. New Austin) whose materials
+ * the recipes of the given items use, in `animals.json` order. Empty if all of
+ * them can be crafted before the Epilogue.
+ */
+export function epilogueAnimals(list: readonly Item[]): Animal[] {
+  const ids = new Set<string>();
+  for (const item of list) {
+    for (const e of item.recipe) {
+      const animalId = materialsById.get(e.materialId)?.animalId;
+      if (animalId && animalsById.get(animalId)?.availability === 'epilogue') ids.add(animalId);
+    }
+  }
+  return animals.filter((a) => ids.has(a.id));
+}
+
+/** True if the item needs a material from an Epilogue-only animal. */
+export function needsEpilogue(item: Item): boolean {
+  return epilogueAnimals([item]).length > 0;
+}
+
 /** Categories of a vendor in `vendor.categories` order. */
 export function vendorCategories(vendorId: VendorId): Category[] {
   const vendor = vendorsById.get(vendorId);

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { categoriesById, materialShortName, outfitsById } from '../data';
+import { categoriesById, materialShortName, needsEpilogue, outfitsById } from '../data';
 import type { Item } from '../data/types';
 import { Icon } from '../icons';
 import {
@@ -11,6 +11,7 @@ import {
   vendorStock,
 } from '../logic/calc';
 import { state } from '../state/store';
+import { EpilogueBadge } from './AnimalRow';
 import { AppLink } from './AppLink';
 import { CraftCheckbox } from './Checkbox';
 import { DataWarning } from './DataWarning';
@@ -62,6 +63,7 @@ export function ItemRow({
           {showPrice && item.price !== null && <span class="price">${item.price}</span>}
           <StatusBadge status={status} missing={shortfall(item, stock)} />
           {prereq && <LockBadge done={prereq.done} total={prereq.total} />}
+          {!done && needsEpilogue(item) && <EpilogueBadge />}
           {outfitNames.map((n) => (
             <span key={n} class="tag tag--brass item-row__outfit">
               {n}
